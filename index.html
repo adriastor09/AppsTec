@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTS: Misión Decodificador</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes button-glow {
+            0% { box-shadow: 0 0 5px #f472b6, 0 0 10px #f472b6, 0 0 15px #c084fc; }
+            50% { box-shadow: 0 0 20px #c084fc, 0 0 30px #c084fc, 0 0 40px #818cf8; }
+            100% { box-shadow: 0 0 5px #f472b6, 0 0 10px #f472b6, 0 0 15px #c084fc; }
+        }
+        @keyframes svg-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes svg-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .interactive-button {
+            animation: button-glow 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+        .interactive-button:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+        .welcome-svg-ring {
+            transform-origin: center;
+            animation: svg-rotate 20s linear infinite;
+        }
+        .welcome-svg-q {
+            transform-origin: center;
+            animation: svg-pulse 3s ease-in-out infinite;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .modal-content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .modal-content-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .interactive-button:disabled {
+            background-color: #374151;
+            border: 1px solid #4b5563;
+            color: #9ca3af;
+            cursor: not-allowed;
+            animation: none;
+            box-shadow: none;
+            filter: none;
+        }
+        .interactive-button:disabled:hover {
+            transform: none;
+            filter: none;
+        }
+        .card-viewed {
+            border-color: #22c55e !important;
+            opacity: 0.8;
+            transform: translateY(-5px);
+        }
+        .card-viewed:hover {
+             transform: translateY(-5px);
+        }
+        .card-viewed h3 {
+            text-decoration: line-through;
+            text-decoration-color: #4b5563;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div id="app-container" class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <!-- Seccion de Bienvenida -->
+        <section id="welcome" class="section active text-center">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl p-8 md:p-12">
+                <h2 class="text-xl md:text-2xl font-bold gradient-text mb-2">MISIÓN: DECODIFICADOR CTS</h2>
+                <h1 class="text-4xl md:text-6xl font-black text-white mb-6">La Tecnología No Es Neutral.</h1>
+                <p class="text-lg md:text-xl text-gray-400 mb-8">Tu misión, si decides aceptarla, es convertirte en un investigador de élite. Deberás analizar las pistas, decodificar la verdad oculta en la tecnología que usas a diario y superar el desafío final. ¿Listo para ver el mundo con otros ojos?</p>
+                <div class="flex justify-center mb-8">
+                     <svg class="w-48 h-48" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#a78bfa;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
+                            </linearGradient>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <path fill="none" stroke="url(#grad1)" stroke-width="8" d="M100,20 A80,80 0 1,1 99.9,20 Z" filter="url(#glow)" class="welcome-svg-ring"/>
+                        <circle cx="100" cy="100" r="20" fill="url(#grad1)" filter="url(#glow)"/>
+                        <path d="M100 50 V 30 M100 170 V 150 M50 100 H 30 M170 100 H 150" stroke="url(#grad1)" stroke-width="4"/>
+                        <path d="M71 71 L 61 61 M139 139 L 129 129 M71 129 L 61 139 M139 71 L 129 61" stroke="url(#grad1)" stroke-width="4"/>
+                        <text x="82" y="112" font-family="Inter, sans-serif" font-size="30" fill="white" font-weight="bold" class="welcome-svg-q">?</text>
+                    </svg>
+                </div>
+                <button onclick="startMission()" class="bg-pink-500 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg transition-all duration-300 interactive-button">
+                    Iniciar Misión
+                </button>
+            </div>
+        </section>
+
+        <!-- Zona de Estudio -->
+        <section id="study-zone" class="section">
+            <div class="text-center mb-10">
+                 <h2 class="text-3xl md:text-4xl font-black gradient-text">Zona de Investigación</h2>
+                 <p class="text-gray-400">Analiza cada expediente. El conocimiento es tu mejor herramienta.</p>
+            </div>
+            
+            <div id="study-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Las tarjetas se generan dinámicamente con JS -->
+            </div>
+
+            <div class="text-center mt-12">
+                <button id="proceed-to-eval-button" onclick="goToEvaluation()" class="bg-green-500 text-white font-bold py-3 px-8 rounded-full text-lg shadow-md transition-all duration-300 interactive-button" disabled>
+                    Proceder al Desafío Final
+                </button>
+                <p id="study-progress-message" class="text-yellow-400 text-sm mt-4">Debes revisar todos los expedientes para desbloquear el desafío. <span id="progress-counter">0/9</span></p>
+            </div>
+        </section>
+        
+        <!-- Modal para ver el contenido de estudio -->
+        <div id="study-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-8 relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white text-4xl">&times;</button>
+                <div id="modal-content"></div>
+            </div>
+        </div>
+
+        <!-- Zona de Registro para Evaluacion -->
+        <section id="evaluation-login" class="section">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl shadow-xl p-8 max-w-lg mx-auto">
+                <h2 class="text-3xl font-bold text-center gradient-text mb-2">Registro de Investigador</h2>
+                <p class="text-center text-gray-400 mb-6">Solo tienes un intento para demostrar tus habilidades. ¡Concéntrate!</p>
+                <form id="login-form" class="space-y-6">
+                    <div>
+                        <label for="student-name" class="block text-sm font-medium text-gray-300">Nombre Clave (Nombre Completo)</label>
+                        <input type="text" id="student-name" required class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500 text-white">
+                    </div>
+                    <div>
+                        <label for="student-id" class="block text-sm font-medium text-gray-300">Identificación (ID)</label>
+                        <input type="text" id="student-id" required class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500 text-white">
+                    </div>
+                    <div>
+                        <label for="student-course" class="block text-sm font-medium text-gray-300">Curso</label>
+                        <select id="student-course" required class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500 text-white">
+                            <option value="" disabled selected>Selecciona tu curso</option>
+                            <option value="11D">11D</option>
+                            <option value="11E">11E</option>
+                            <option value="11F">11F</option>
+                            <option value="11G">11G</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white gradient-bg transition-transform transform hover:scale-105">
+                            Iniciar Desafío
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Zona del Cuestionario -->
+        <section id="quiz-zone" class="section">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl p-8">
+                <h2 class="text-3xl font-bold text-center gradient-text mb-6">Desafío Final</h2>
+                <form id="quiz-form">
+                    <div id="quiz-questions-container" class="space-y-8">
+                        <!-- Las preguntas se inyectan aquí -->
+                    </div>
+                    <div class="mt-10 text-center">
+                        <button type="submit" class="bg-green-500 text-white font-bold py-3 px-8 rounded-full text-lg shadow-md interactive-button">
+                            Enviar Reporte
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Zona de Resultados -->
+        <section id="results" class="section text-center">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl p-12">
+                <h2 class="text-4xl font-black gradient-text mb-4">¡Misión Cumplida!</h2>
+                <p class="text-xl text-gray-300 mb-6">Este es tu reporte de misión, Investigador <span id="result-name" class="font-bold text-white"></span>.</p>
+                <div id="score-circle" class="w-48 h-48 rounded-full mx-auto flex items-center justify-center text-white text-5xl font-bold mb-6 shadow-2xl">
+                    <span id="final-score"></span>
+                </div>
+                <p id="score-feedback" class="text-lg mb-8"></p>
+                <p id="submission-status" class="text-gray-500">Tu reporte ha sido archivado.</p>
+            </div>
+        </section>
+
+        <footer class="text-center text-gray-500 text-sm mt-12 pb-4">
+            <p>Mg. Adriana Marcela Astorquiza Bejarano - Docente de Tecnología e Informática</p>
+        </footer>
+
+    </div>
+
+    <script>
+        /*
+        ******************************************************************
+        * INSTRUCCIONES PARA CONECTAR A GOOGLE SHEETS (MUY IMPORTANTE) *
+        ******************************************************************
+        1.  Crea una nueva Google Sheet. Nómbrala "Resultados CTS".
+        2.  En la primera fila, escribe los siguientes encabezados, uno en cada celda:
+            Timestamp | Name | ID | Course | Score
+        3.  Ve a "Extensiones" > "Apps Script". Borra el código que aparece.
+        4.  Pega el siguiente código en el editor de Apps Script:
+
+            // --- INICIO DEL CÓDIGO DE APPS SCRIPT ---
+            var sheetName = 'Sheet1'; // O el nombre de tu hoja, ej: 'Hoja 1'
+            var scriptProp = PropertiesService.getScriptProperties();
+
+            function intialSetup() {
+              var activeSpreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+              scriptProp.setProperty('key', activeSpreadsheet.getId());
+            }
+
+            function doPost(e) {
+              var lock = LockService.getScriptLock();
+              lock.tryLock(10000);
+
+              try {
+                var doc = SpreadsheetApp.openById(scriptProp.getProperty('key'));
+                var sheet = doc.getSheetByName(sheetName);
+
+                var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+                var nextRow = sheet.getLastRow() + 1;
+
+                var newRow = headers.map(function(header) {
+                  return header === 'Timestamp' ? new Date() : e.parameter[header];
+                });
+
+                sheet.getRange(nextRow, 1, 1, newRow.length).setValues([newRow]);
+
+                return ContentService
+                  .createTextOutput(JSON.stringify({ 'result': 'success', 'row': nextRow }))
+                  .setMimeType(ContentService.MimeType.JSON);
+              }
+
+              catch (e) {
+                return ContentService
+                  .createTextOutput(JSON.stringify({ 'result': 'error', 'error': e }))
+                  .setMimeType(ContentService.MimeType.JSON);
+              }
+
+              finally {
+                lock.releaseLock();
+              }
+            }
+            // --- FIN DEL CÓDIGO DE APPS SCRIPT ---
+
+        5.  Guarda el proyecto de Apps Script (icono de disquete).
+        6.  Haz clic en "Implementar" > "Nueva implementación".
+        7.  En "Seleccionar tipo" (icono de engranaje), elige "Aplicación web".
+        8.  En "Quién tiene acceso", selecciona "Cualquier persona" (IMPORTANTE).
+        9.  Haz clic en "Implementar". Autoriza los permisos que te pida tu cuenta de Google.
+        10. Copia la "URL de la aplicación web" que te proporciona.
+        11. Pega esa URL en la constante `googleAppScriptUrl` aquí abajo.
+        ******************************************************************
+        */
+
+        /***********************************************************************************
+         * *
+         * +-------------------------------------------------------------------------+   *
+         * |   ¡ATENCIÓN! PEGA TU URL DE GOOGLE APPS SCRIPT JUSTO EN LA LÍNEA DE ABAJO   |   *
+         * +-------------------------------------------------------------------------+   *
+         * |                                           *
+         * V                                           *
+         * *
+         ***********************************************************************************/
+        const googleAppScriptUrl = 'https://script.google.com/macros/s/AKfycbzRwcrFMxUil06f2x-nuh7c6-mT6Eewt0m0oj2xrXa_aMhNahGIumQ5TFYkjfSK5OSt/exec'; // <-- ¡¡¡AQUÍ!!! ¡DENTRO DE LAS COMILLAS!
+
+        // --- DATOS DE LA APLICACIÓN ---
+
+        const studyData = [
+            {
+                title: 'Expediente 01: El Mito',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l-3-1m-3 1l-6 2m12 5l-3 9a5.002 5.002 0 01-6.001 0M18 7l-3 9m3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>`,
+                graphic: `
+                    <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <g transform="translate(50, 60)">
+                            <path d="M-20,0 L20,0 M0,-20 L0,20" stroke="#818cf8" stroke-width="2"/>
+                            <rect x="-15" y="-10" width="30" height="20" fill="#818cf8" />
+                            <text x="0" y="30" text-anchor="middle" font-size="9" fill="white">Martillo</text>
+                            <animateTransform attributeName="transform" type="rotate" from="0" to="10" dur="2s" repeatCount="indefinite" additive="sum" accummulate="sum" />
+                        </g>
+                        <g transform="translate(150, 60)">
+                            <circle cx="0" cy="0" r="20" fill="#f472b6" />
+                            <path d="M0,-25 L0,-20" stroke="#f472b6" stroke-width="2"/>
+                            <text x="0" y="30" text-anchor="middle" font-size="9" fill="white">Bomba</text>
+                             <circle cx="0" cy="0" r="20" fill="white" opacity="0.5">
+                                <animate attributeName="r" from="20" to="25" dur="1.5s" repeatCount="indefinite" />
+                                <animate attributeName="opacity" from="0.5" to="0" dur="1.5s" repeatCount="indefinite" />
+                            </circle>
+                        </g>
+                        <text x="100" y="110" text-anchor="middle" font-size="9" fill="white">¿Neutralidad vs. Intención?</text>
+                    </svg>`,
+                content: `
+                    <h3 class="text-2xl font-bold mb-4 gradient-text">El Mito de la Neutralidad: ¿Son solo "herramientas"?</h3>
+                    <p class="mb-4">La primera pista, investigador. La idea más común es que la tecnología es como un martillo: una simple herramienta. Puedes usarlo para construir una casa (bien) o para romper una ventana (mal). La decisión es tuya, el martillo es 'neutral'.</p>
+                    <p class="mb-4"><strong>Análisis Crítico:</strong> ¿Pero qué pasa con una mina antipersonal? Fue diseñada con un único y terrible propósito. No hay un "buen uso" para ella. La tecnología no nace en el vacío. Nace de decisiones, valores, intenciones y, sobre todo, financiamiento que busca un resultado específico.</p>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: El concepto de "neutralidad" es una coartada. Oculta las intenciones y valores que se programan en la tecnología desde su concepción. Tu misión es aprender a ver esas intenciones.</p>
+                `
+            },
+            {
+                title: 'Expediente 02: El Sesgo',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>`,
+                graphic: `
+                    <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <g>
+                            <path d="M50 60 L150 60" stroke="#c084fc" stroke-width="2" stroke-dasharray="5 3"/>
+                            <circle cx="50" cy="60" r="15" fill="#818cf8"/>
+                            <text x="50" y="64" text-anchor="middle" font-size="10" fill="white">Creador</text>
+                            <circle cx="150" cy="60" r="15" fill="#f472b6"/>
+                            <text x="150" y="64" text-anchor="middle" font-size="10" fill="white">Producto</text>
+                            <circle cx="50" cy="60" r="3" fill="white">
+                                <animateMotion path="M0,0 L100,0 Z" dur="3s" repeatCount="indefinite" />
+                            </circle>
+                        </g>
+                        <text x="100" y="85" text-anchor="middle" font-size="9" fill="white">El sesgo se transfiere</text>
+                    </svg>`,
+                content: `
+                    <h3 class="text-2xl font-bold mb-4 gradient-text">La Intención en el Diseño: El Fantasma en la Máquina</h3>
+                    <p class="mb-4">Observa de cerca. Quienes crean la tecnología —programadores, ingenieros— son humanos. Con sus propias culturas, prejuicios y puntos ciegos. Estos 'fantasmas' personales se transfieren al código, a menudo sin intención.</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Caso TikTok:</strong> ¿Crees que los videos que ves son aleatorios? El algoritmo está diseñado para una cosa: máxima retención. Aprende tus debilidades (lo que te indigna, lo que te fascina) y te las muestra sin parar. Su objetivo no es tu felicidad, es tu tiempo.</li>
+                        <li><strong>Caso I.A. de reconocimiento facial:</strong> Entrenadas con bases de datos donde predominan rostros de hombres blancos, estas I.A.s fallaban mucho más al identificar mujeres o personas de color. La I.A. no es "racista", pero heredó el sesgo de los datos que sus creadores le dieron.</li>
+                    </ul>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: Una tecnología no es neutral si su diseño base beneficia a un grupo, persigue un objetivo comercial por encima del bienestar humano o reproduce las desigualdades del mundo real.</p>
+                `
+            },
+            {
+                title: 'Expediente 03: El Dinero',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>`,
+                graphic: `
+                     <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <rect x="10" y="45" width="70" height="30" rx="3" fill="#818cf8"/>
+                        <text x="45" y="63" text-anchor="middle" font-size="9" fill="white">Inversión</text>
+                        <rect x="120" y="45" width="70" height="30" rx="3" fill="#f472b6"/>
+                        <text x="155" y="63" text-anchor="middle" font-size="9" fill="white">Tec. Rentable</text>
+                        <g font-size="12" fill="#fef08a" font-weight="bold">
+                           <text x="85" y="55">$<animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" begin="0s"/></text>
+                           <text x="95" y="65">$<animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" begin="0.5s"/></text>
+                           <text x="105" y="55">$<animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" begin="1s"/></text>
+                        </g>
+                        <text x="100" y="95" text-anchor="middle" font-size="9" fill="white">El dinero dirige la investigación</text>
+                    </svg>`,
+                content: `
+                    <h3 class="text-2xl font-bold mb-4 gradient-text">El Poder del Dinero y la Política</h3>
+                    <p class="mb-4">Investigador, sigue la pista del dinero. La ciencia y la tecnología son extremadamente caras. ¿Quién paga la cuenta? Gobiernos y mega-corporaciones. Y quien paga, decide la dirección de la investigación.</p>
+                     <p class="mb-4"><strong>Análisis de Pistas:</strong></p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li>Un gobierno invierte millones en <strong>drones de vigilancia y ciberseguridad</strong>. Es una decisión política. Ese mismo dinero podría haberse usado para investigar energías renovables o acceso a agua potable.</li>
+                        <li>Una farmacéutica gigante tiene que elegir: ¿investigar una cura para una enfermedad rara que afecta a 5,000 personas o un nuevo medicamento para la migraña que afecta a 50 millones? La respuesta es obvia desde el punto de vista económico.</li>
+                    </ul>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: La ciencia no explora el universo de forma aleatoria. Es un mapa donde las rutas más transitadas son las que están pavimentadas con dinero e intereses políticos y comerciales. Eso es lo opuesto a la neutralidad.</p>
+                `
+            },
+            {
+                title: 'Expediente 04: El Impacto',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h1a2 2 0 002-2v-1a2 2 0 012-2h1.945M7.737 9.045a2.5 2.5 0 013.526 0m4.474 0a2.5 2.5 0 013.526 0M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+                 graphic: `
+                     <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <circle cx="100" cy="60" r="10" fill="#a78bfa" />
+                        <text x="100" y="64" text-anchor="middle" font-size="8" fill="white">Tecnología</text>
+                        <circle cx="100" cy="60" r="10" stroke="#f472b6" fill="none" stroke-width="2">
+                             <animate attributeName="r" from="10" to="60" dur="2.5s" repeatCount="indefinite" />
+                             <animate attributeName="opacity" from="1" to="0" dur="2.5s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="100" cy="60" r="10" stroke="#818cf8" fill="none" stroke-width="2">
+                             <animate attributeName="r" from="10" to="60" dur="2.5s" begin="1.25s" repeatCount="indefinite" />
+                             <animate attributeName="opacity" from="1" to="0" dur="2.5s" begin="1.25s" repeatCount="indefinite" />
+                        </circle>
+                        <text x="100" y="110" text-anchor="middle" font-size="9" fill="white">Genera ondas de choque sociales</text>
+                    </svg>`,
+                content: `
+                     <h3 class="text-2xl font-bold mb-4 gradient-text">Impacto Social y Ambiental: ¿Progreso para Quién?</h3>
+                    <p class="mb-4">Toda acción tiene una reacción. Ninguna tecnología existe en una burbuja. Al ser introducida en el mundo, crea ondas de choque, ganadores y perdedores.</p>
+                     <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Automatización:</strong> Un 'progreso' para el dueño de la fábrica que reemplaza 100 trabajadores por robots. Un 'desastre' para esas 100 familias.</li>
+                        <li><strong>Smartphones:</strong> Nos conectan (progreso), pero para fabricarlos se necesita coltán, un mineral cuya extracción financia guerras y explota trabajadores en África (consecuencia). Además, generan toneladas de basura electrónica.</li>
+                        <li><strong>La Brecha Digital:</strong> El acceso a la tecnología no es un derecho universal, es un privilegio. Esto crea una nueva forma de analfabetismo y desigualdad en el siglo XXI.</li>
+                    </ul>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: Una tecnología no puede ser neutral si su mera existencia redefine la sociedad, el poder y el medio ambiente. El 'progreso' nunca es igual para todos.</p>
+                `
+            },
+             {
+                title: 'Expediente 05: El Contexto',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`,
+                graphic: `
+                    <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <path d="M50 40 L150 40 L150 80 L50 80Z" fill="none" stroke="#ccc" stroke-dasharray="2 2" />
+                        <text x="50" y="30" text-anchor="middle" font-size="9" fill="#818cf8">Contexto A (Ayuda)</text>
+                        <text x="150" y="30" text-anchor="middle" font-size="9" fill="#f472b6">Contexto B (Guerra)</text>
+                        <g>
+                            <path d="M-10,-5 L10,0 L-10,5 Z" fill="#a78bfa" />
+                            <animateMotion path="M70,60 L130,60 L70,60 Z" dur="4s" repeatCount="indefinite" />
+                        </g>
+                        <text x="100" y="105" text-anchor="middle" font-size="9" fill="white">El uso define la moralidad</text>
+                    </svg>`,
+                content: `
+                     <h3 class="text-2xl font-bold mb-4 gradient-text">El Contexto de Uso: La Brújula Moral</h3>
+                    <p class="mb-4">Una misma pieza de tecnología puede ser un héroe o un villano. ¿Qué define su rol? El contexto: el lugar, el momento, la cultura y la intención de quien la usa.</p>
+                    <p class="mb-4">El GPS fue desarrollado como tecnología militar para guiar misiles. Hoy, te ayuda a encontrar la pizzería más cercana. La tecnología es la misma, el contexto la transformó de un arma a un servicio.</p>
+                     <p class="mb-4">Internet puede usarse para organizar revoluciones democráticas y dar voz a los oprimidos. O puede usarse para difundir desinformación (fake news) y polarizar a la sociedad. La red es la misma, el uso define su moralidad.</p>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: La neutralidad se evapora en el momento en que la tecnología toca el mundo real. Su significado y su valor moral no están en el objeto, sino en el uso que la sociedad decide darle.</p>
+                `
+            },
+            {
+                title: 'Expediente 06: Saber 11',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>`,
+                graphic: `
+                     <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <rect x="20" y="20" width="160" height="80" rx="5" fill="#1f2937" stroke="#4b5563" stroke-width="1"/>
+                        <text x="100" y="40" text-anchor="middle" font-size="8" fill="white">Escenario: Nuevo cultivo transgénico.</text>
+                        <text x="35" y="60" font-size="8" fill="gray">A) Beneficio técnico.</text>
+                        <text x="35" y="80" font-size="8" fill="white" font-weight="bold">B) Impacto social.</text>
+                        <path d="M140 70 L145 80 L155 65" stroke="#22c55e" stroke-width="3" fill="none">
+                           <animate attributeName="stroke-dasharray" from="0, 25" to="25, 0" dur="1.5s" repeatCount="indefinite" />
+                        </path>
+                    </svg>`,
+                content: `
+                     <h3 class="text-2xl font-bold mb-4 gradient-text">Tu Desafío: El Componente CTS en Saber 11</h3>
+                    <p class="mb-4">Investigador, esta misión te ha preparado para el desafío real: el componente <strong>Ciencia, Tecnología y Sociedad (CTS)</strong> de la prueba Saber 11.</p>
+                    <p class="mb-4">El ICFES no te preguntará por la velocidad de un procesador. Te pedirá que actúes como un detective. Te presentará un caso y deberás analizar las consecuencias sociales, económicas, éticas y ambientales.</p>
+                    <blockquote class="border-l-4 border-pink-500 pl-4 py-2 my-4 bg-gray-800">
+                        <em>"Una empresa desarrolla un cultivo transgénico resistente a las plagas. ¿Cuál sería la principal consecuencia social negativa de su implementación a gran escala?"</em>
+                    </blockquote>
+                    <p>Las pistas son: A) Aumento de la producción, B) Dependencia de los agricultores de la empresa, C) Frutas más coloridas, D) Menor uso de agua.</p>
+                    <p class="font-semibold text-pink-400">Análisis Final: La respuesta correcta (B) exige que identifiques el impacto en la estructura de poder y la economía de los agricultores, no solo el beneficio técnico evidente. Has sido entrenado para esto. Buena suerte.</p>
+                `
+            },
+            {
+                title: 'Expediente 07: Fake News',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+                graphic: `
+                     <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                        <path d="M50,60 a40,40 0 1,0 80,0" fill="none" stroke="#818cf8" stroke-width="2"/>
+                        <path d="M50,60 a40,40 0 1,1 80,0" fill="none" stroke="#f472b6" stroke-width="2"/>
+                        <circle cx="90" cy="60" r="10" fill="#a78bfa" />
+                        <text x="90" y="64" text-anchor="middle" font-size="8" fill="white">Noticia</text>
+                        <g fill="#f472b6">
+                            <text x="30" y="60" font-size="14">X</text>
+                            <animateTransform attributeName="transform" type="translate" from="0 0" to="-10 0" dur="2s" repeatCount="indefinite" additive="sum" accummulate="sum" />
+                        </g>
+                         <g fill="#818cf8">
+                            <path d="M145 65 L150 70 L160 55" stroke="#22c55e" stroke-width="2" fill="none"/>
+                            <animateTransform attributeName="transform" type="translate" from="0 0" to="10 0" dur="2s" repeatCount="indefinite" additive="sum" accummulate="sum" />
+                        </g>
+                        <text x="100" y="110" text-anchor="middle" font-size="9" fill="white">La mentira viaja más rápido</text>
+                    </svg>`,
+                content: `
+                     <h3 class="text-2xl font-bold mb-4 gradient-text">Guerra de la Información: Fake News y Desinformación</h3>
+                    <p class="mb-4">Las redes sociales no fueron diseñadas para buscar la verdad, sino para maximizar la interacción. Un titular escandaloso, aunque sea falso, genera más clics, comentarios y 'compartidos' que una noticia veraz pero aburrida.</p>
+                     <p class="mb-4"><strong>Análisis Crítico:</strong> La tecnología de las plataformas (los algoritmos) favorece la velocidad y la emoción sobre la veracidad. No es neutral: tiene un sesgo incorporado hacia el contenido viral, lo que la convierte en el vehículo perfecto para la desinformación, la propaganda y la polarización política.</p>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: Las plataformas no son un simple "tablón de anuncios". Su diseño determina qué información vemos y cuál no, moldeando la opinión pública. La neutralidad es imposible cuando el objetivo es la atención y no la verdad.</p>
+                `
+            },
+            {
+                title: 'Expediente 08: Ética IA',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>`,
+                graphic: `
+                     <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                         <path d="M80 90 C 80 70, 120 70, 120 90 Z" fill="#a78bfa"/>
+                         <rect x="85" y="60" width="30" height="30" rx="5" fill="#a78bfa" />
+                         <circle cx="100" cy="55" r="10" fill="#a78bfa" />
+                         <rect x="97" y="45" width="6" height="15" fill="#818cf8">
+                            <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+                         </rect>
+                         <text x="50" y="60" font-size="14" fill="white">?</text>
+                         <text x="150" y="60" font-size="14" fill="white">?</text>
+                         <animateTransform attributeName="transform" type="translate" from="-5 0" to="5 0" dur="3s" repeatCount="indefinite" additive="sum" accummulate="sum" />
+                         <text x="100" y="110" text-anchor="middle" font-size="9" fill="white">¿Quién programa la moral?</text>
+                    </svg>`,
+                content: `
+                     <h3 class="text-2xl font-bold mb-4 gradient-text">Ética en la I.A.: ¿Quién Decide?</h3>
+                    <p class="mb-4">La Inteligencia Artificial toma decisiones cada vez más complejas. Pero, ¿quién programa su "ética"?</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>El dilema del tranvía moderno:</strong> Un coche autónomo debe elegir entre atropellar a una persona o desviarse y arriesgar la vida de su pasajero. ¿Qué decisión debe tomar? ¿La programa un ingeniero en California? ¿Un abogado? ¿Un filósofo?</li>
+                        <li><strong>Justicia predictiva:</strong> Algoritmos que "predicen" la probabilidad de que alguien cometa un crimen. Si se basan en datos históricos sesgados, pueden perpetuar la discriminación contra ciertos grupos sociales.</li>
+                    </ul>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: La ética de una I.A. no es universal. Refleja los valores de sus creadores y de la sociedad que la implementa. No es una cuestión de código, sino de poder y filosofía. No hay respuesta neutral.</p>
+                `
+            },
+            {
+                title: 'Expediente 09: Lo "Gratis"',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H5v-2H3v-2H1.75a1.75 1.75 0 01-.06-3.498L5 11V9h2V7h2v2h2v2h2l1.256-.314A6.001 6.001 0 0121 7zM5 9H3v2h2V9z" /></svg>`,
+                graphic: `
+                     <svg viewBox="0 0 200 120" class="w-full h-auto rounded-lg bg-gray-700/50 p-2">
+                         <circle cx="50" cy="60" r="15" fill="#818cf8"/>
+                         <path d="M45 55 L55 65 M45 65 L55 55" stroke="white" stroke-width="2"/>
+                         <rect x="130" y="45" width="40" height="30" rx="3" fill="#f472b6"/>
+                         <text x="150" y="65" text-anchor="middle" font-size="12" fill="white">$$</text>
+                         <text x="50" y="90" text-anchor="middle" font-size="9" fill="white">Tú ("gratis")</text>
+                         <text x="150" y="90" text-anchor="middle" font-size="9" fill="white">El Producto</text>
+                         <g font-size="8" fill="#a78bfa">
+                            <text x="68" y="55">01</text>
+                            <animateTransform attributeName="transform" type="translate" from="0 0" to="60 0" dur="3s" repeatCount="indefinite"/>
+                         </g>
+                          <g font-size="8" fill="#a78bfa">
+                            <text x="68" y="68">10</text>
+                            <animateTransform attributeName="transform" type="translate" from="0 0" to="60 0" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+                         </g>
+                    </svg>`,
+                content: `
+                     <h3 class="text-2xl font-bold mb-4 gradient-text">El Costo Oculto de lo 'Gratis': Tus Datos como Moneda</h3>
+                    <p class="mb-4">"Si no pagas por el producto, tú eres el producto". Esta es la regla de oro de la economía digital. Instagram, TikTok, Google, Facebook... son 'gratis' porque su negocio no es venderte una app, es vender TUS DATOS.</p>
+                     <p class="mb-4"><strong>Análisis Crítico:</strong> Cada 'like' que das, cada video que ves, cada búsqueda que haces, es un dato que se recopila, empaqueta y vende a anunciantes. La tecnología está diseñada para extraerte la mayor cantidad de información posible. Su arquitectura no es neutral; está optimizada para la vigilancia y la monetización de tu comportamiento.</p>
+                    <p class="font-semibold text-pink-400">Conclusión del Expediente: El modelo de negocio define la tecnología. En la economía de la atención, las plataformas no son herramientas para conectar, son herramientas para extraer datos. Y eso está muy lejos de ser neutral.</p>
+                `
+            }
+        ];
+
+        const quizData = [
+             { question: "La idea de que la tecnología es solo una 'herramienta' sin valores propios, ignora principalmente:", options: ["Su costo de producción.", "La intención y el contexto de su uso.", "Su color y diseño.", "La velocidad de su procesador."], answer: "La intención y el contexto de su uso." }, { question: "Cuando un algoritmo de reconocimiento facial funciona mejor para un grupo étnico que para otro, es un claro ejemplo de:", options: ["Optimización del software.", "Un error aleatorio del sistema.", "Sesgos del desarrollador integrados en la tecnología.", "Una limitación inevitable del hardware."], answer: "Sesgos del desarrollador integrados en la tecnología." }, { question: "¿Cuál de los siguientes factores demuestra mejor la NO neutralidad en la CIENCIA?", options: ["El uso de la tabla periódica en química.", "La ley de la gravedad de Newton.", "La decisión de una farmacéutica de investigar curas para la calvicie en lugar de enfermedades raras.", "La publicación de resultados en revistas científicas."], answer: "La decisión de una farmacéutica de investigar curas para la calvicie en lugar de enfermedades raras." }, { question: "El término 'brecha digital' se refiere a:", options: ["Un error de programación en un software.", "La distancia física entre computadoras conectadas en red.", "La desigualdad en el acceso a la tecnología e internet.", "El tiempo que tarda un mensaje en viajar por la red."], answer: "La desigualdad en el acceso a la tecnología e internet." }, { question: "Un dron que entrega medicinas en una zona rural y un dron que realiza un ataque militar son un ejemplo de cómo...", options: ["La tecnología siempre es beneficiosa.", "El contexto de uso define el impacto moral de la tecnología.", "El hardware de los drones es muy versátil.", "Los drones son una tecnología neutral."], answer: "El contexto de uso define el impacto moral de la tecnología." }, { question: "En la prueba Saber 11, el componente CTS busca evaluar tu capacidad para:", options: ["Memorizar fechas de inventos tecnológicos.", "Resolver ecuaciones complejas de física.", "Analizar el impacto social, ético y ambiental de la ciencia.", "Nombrar a todos los ganadores del Premio Nobel."], answer: "Analizar el impacto social, ético y ambiental de la ciencia." }, { question: "Que una red social esté diseñada para maximizar el tiempo que pasas en ella, aunque afecte tu salud mental, demuestra que:", options: ["La tecnología es neutral y el usuario decide.", "Su diseño tiene una intención económica, no de bienestar.", "Es imposible crear una red social saludable.", "Los usuarios no saben usar la tecnología."], answer: "Su diseño tiene una intención económica, no de bienestar." }, { question: "La principal razón por la que se investiga más sobre unas enfermedades que sobre otras es:", options: ["Porque unas son científicamente más interesantes.", "Por el potencial de ganancia económica y las prioridades de financiación.", "Porque algunas enfermedades son imposibles de curar.", "Por decisiones aleatorias de la comunidad científica."], answer: "Por el potencial de ganancia económica y las prioridades de financiación." }, { question: "La producción masiva de smartphones, aunque nos conecta, genera un problema de 'basura electrónica'. Esto es un ejemplo de:", options: ["Un beneficio neto para la sociedad.", "Una consecuencia social y ambiental no intencionada.", "Un problema de diseño que se solucionará pronto.", "Neutralidad tecnológica, ya que el usuario decide qué hacer con el teléfono viejo."], answer: "Una consecuencia social y ambiental no intencionada." }, { question: "Decir 'las armas no matan, las personas sí' es un argumento que defiende la ____ de la tecnología.", options: ["Neutralidad.", "No neutralidad.", "Complejidad.", "Eficiencia."], answer: "Neutralidad." }, { question: "Cuando un país invierte la mayor parte de su presupuesto de ciencia en desarrollo militar, está...", options: ["Actuando de forma completamente neutral.", "Demostrando que la ciencia no tiene impacto social.", "Tomando una decisión política que dirige el avance tecnológico.", "Asegurando el progreso para toda la humanidad."], answer: "Tomando una decisión política que dirige el avance tecnológico." }, { question: "El enfoque CTS te prepara para ser un ciudadano que...", options: ["Acepta cualquier nueva tecnología sin cuestionarla.", "Rechaza toda la tecnología por sus efectos negativos.", "Crea nuevas tecnologías complejas desde cero.", "Cuestiona y analiza críticamente el rol de la tecnología en la sociedad."], answer: "Cuestiona y analiza críticamente el rol de la tecnología en la sociedad." },
+             { question: "El principal motivo por el que las 'fake news' se viralizan más que las noticias reales es porque el algoritmo de la plataforma prioriza:", options: ["La veracidad del contenido.", "El contenido que genera más interacción y emoción.", "La longitud del artículo.", "Las noticias de medios oficiales."], answer: "El contenido que genera más interacción y emoción." },
+             { question: "El 'dilema del tranvía' aplicado a un coche autónomo es un problema de ética en la I.A. porque demuestra que:", options: ["Los coches autónomos nunca serán seguros.", "La moralidad y los valores deben ser programados en la máquina.", "Los ingenieros no saben de filosofía.", "La tecnología es neutral ante accidentes."], answer: "La moralidad y los valores deben ser programados en la máquina." },
+             { question: "Si usas una red social 'gratis', el verdadero producto que la empresa vende es:", options: ["La aplicación que descargaste.", "El espacio de almacenamiento en sus servidores.", "Tus datos personales y de comportamiento.", "Nada, es un servicio público."], answer: "Tus datos personales y de comportamiento." }
+        ];
+
+        // --- LÓGICA DE LA APLICACIÓN ---
+        let currentSection = 'welcome';
+        let studentInfo = {};
+        let viewedCards = new Set();
+        let audioReady = false;
+        let synth, hoverSynth;
+
+        // --- MANEJO DE SONIDO ---
+        function playSound(note, duration = '8n') {
+            if (audioReady && synth) synth.triggerAttackRelease(note, duration);
+        }
+
+        function playHoverSound() {
+            if (audioReady && hoverSynth) hoverSynth.triggerAttackRelease('C5', '16n');
+        }
+
+        // --- NAVEGACIÓN Y ACCIONES ---
+        function startMission() {
+            showSection('study-zone');
+
+            if (typeof Tone !== 'undefined' && !audioReady) {
+                Tone.start().then(() => {
+                    try {
+                        synth = new Tone.FMSynth({
+                            harmonicity: 3,
+                            modulationIndex: 10,
+                            envelope: { attack: 0.01, decay: 0.2, release: 0.2 }
+                        }).toDestination();
+                        
+                        hoverSynth = new Tone.MonoSynth({
+                            volume: -20,
+                            envelope: { attack: 0.01, release: 0.1 }
+                        }).toDestination();
+
+                        audioReady = true;
+                        console.log("Audio context started successfully.");
+                        playSound('C4');
+                    } catch(e) {
+                        console.error("Error initializing Tone.js synths:", e);
+                    }
+                }).catch(e => {
+                    console.error("Tone.js start() failed. Audio will be disabled.", e);
+                });
+            } else if (audioReady) {
+                playSound('C4');
+            }
+        }
+
+        function goToEvaluation() {
+            playSound('E4');
+            showSection('evaluation-login');
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            const nextSection = document.getElementById(sectionId);
+            if (nextSection) {
+                 nextSection.classList.add('active');
+            }
+            currentSection = sectionId;
+            window.scrollTo(0, 0);
+        }
+        
+        function openModal(index) {
+            const item = studyData[index];
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <div class="modal-content-grid">
+                    <div class="prose prose-invert max-w-none text-gray-300">${item.content}</div>
+                    <div class="flex items-center justify-center">${item.graphic}</div>
+                </div>
+            `;
+            
+            if (!viewedCards.has(index)) {
+                viewedCards.add(index);
+                const cardElement = document.getElementById(`card-${index}`);
+                if (cardElement) {
+                    cardElement.classList.add('card-viewed');
+                }
+                updateStudyProgress();
+            }
+
+            document.getElementById('study-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('study-modal').classList.add('hidden');
+        }
+
+        function populateStudyCards() {
+            const container = document.getElementById('study-cards-container');
+            container.innerHTML = '';
+            studyData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `card-${index}`;
+                card.className = 'bg-gray-800 border border-gray-700 rounded-xl shadow-lg p-6 flex flex-col items-center text-center cursor-pointer card-hover';
+                card.onclick = () => {
+                    playSound('A4', '16n');
+                    openModal(index);
+                };
+                card.onmouseenter = () => playHoverSound();
+                card.innerHTML = `
+                    <div class="mb-4 text-pink-400">${item.icon}</div>
+                    <h3 class="text-lg font-bold text-white">${item.title}</h3>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function populateQuiz() {
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            const shuffledQuestions = [...quizData].sort(() => Math.random() - 0.5);
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'p-6 bg-gray-900/50 rounded-lg border border-gray-700';
+                
+                const questionText = `<p class="text-lg font-semibold mb-4 text-white">${index + 1}. ${q.question}</p>`;
+                
+                const optionsHtml = q.options.map((option, i) => `
+                    <label class="flex items-center space-x-3 p-3 rounded-md transition-colors duration-200 hover:bg-gray-700 cursor-pointer">
+                        <input type="radio" name="question-${index}" value="${option}" required class="w-5 h-5 text-pink-500 bg-gray-600 border-gray-500 focus:ring-pink-500 focus:ring-offset-gray-800">
+                        <span class="text-gray-300">${option}</span>
+                    </label>
+                `).join('');
+
+                questionDiv.innerHTML = questionText + `<div class="space-y-2">${optionsHtml}</div>`;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function handleSubmitLogin(event) {
+            event.preventDefault();
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+            const course = document.getElementById('student-course').value;
+            studentInfo = { name, id, course };
+            playSound('G4');
+            populateQuiz();
+            showSection('quiz-zone');
+        }
+
+        function handleSubmitQuiz(event) {
+            event.preventDefault();
+            let score = 0;
+            const form = event.target;
+            const formData = new FormData(form);
+
+            quizData.forEach((q, index) => {
+                const questionKey = `question-${index}`;
+                const selectedAnswer = formData.get(questionKey);
+                if (selectedAnswer === q.answer) {
+                    score++;
+                }
+            });
+
+            displayResults(score);
+            showSection('results');
+            if (googleAppScriptUrl) {
+                sendDataToSheet(studentInfo.name, studentInfo.id, studentInfo.course, score);
+            } else {
+                 document.getElementById('submission-status').textContent = 'Envío de datos deshabilitado. URL de Google Script no configurada.';
+                 document.getElementById('submission-status').classList.add('text-red-400');
+            }
+
+            form.style.pointerEvents = 'none';
+            form.style.opacity = '0.7';
+        }
+
+        function displayResults(score) {
+            const total = quizData.length;
+            const percentage = Math.round((score / total) * 100);
+            
+            document.getElementById('result-name').textContent = studentInfo.name;
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            
+            const feedback = document.getElementById('score-feedback');
+            const scoreCircle = document.getElementById('score-circle');
+
+            if (percentage >= 80) {
+                scoreCircle.className = 'w-48 h-48 rounded-full mx-auto flex items-center justify-center text-white text-5xl font-bold mb-6 shadow-2xl bg-green-500 shadow-green-500/30';
+                feedback.textContent = "¡Excelente, investigador! Has decodificado la misión con precisión de élite.";
+                playSound('G5', '2n');
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'w-48 h-48 rounded-full mx-auto flex items-center justify-center text-white text-5xl font-bold mb-6 shadow-2xl bg-yellow-500 shadow-yellow-500/30';
+                feedback.textContent = "Buen trabajo. Has demostrado un gran potencial como analista. Sigue afinando tus habilidades.";
+                playSound('E4', '4n');
+            } else {
+                scoreCircle.className = 'w-48 h-48 rounded-full mx-auto flex items-center justify-center text-white text-5xl font-bold mb-6 shadow-2xl bg-red-500 shadow-red-500/30';
+                feedback.textContent = "La misión fue un desafío. Te recomendamos volver a la zona de investigación para analizar los expedientes de nuevo.";
+                playSound('C3', '4n');
+            }
+        }
+        
+        function updateStudyProgress() {
+            const progressCounter = document.getElementById('progress-counter');
+            const totalCards = studyData.length;
+            if(progressCounter) progressCounter.textContent = `${viewedCards.size}/${totalCards}`;
+
+            if (viewedCards.size === totalCards) {
+                const proceedButton = document.getElementById('proceed-to-eval-button');
+                const progressMessage = document.getElementById('study-progress-message');
+                
+                if (proceedButton && progressMessage) {
+                    proceedButton.disabled = false;
+                    
+                    progressMessage.textContent = '¡Excelente! Has revisado todo el material. Ya puedes proceder al desafío.';
+                    progressMessage.classList.remove('text-yellow-400');
+                    progressMessage.classList.add('text-green-400');
+                    
+                    playSound('G5', '8n'); 
+                }
+            }
+        }
+
+        function sendDataToSheet(name, id, course, score) {
+            const formData = new FormData();
+            formData.append('Name', name);
+            formData.append('ID', id);
+            formData.append('Course', course);
+            formData.append('Score', score);
+
+            fetch(googleAppScriptUrl, {
+                method: 'POST',
+                body: formData,
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.result === 'success') {
+                    console.log('Data sent successfully');
+                    document.getElementById('submission-status').textContent = 'Tu reporte ha sido archivado exitosamente.';
+                } else {
+                    console.error('Error sending data:', data.error);
+                    document.getElementById('submission-status').textContent = 'Error al archivar el reporte.';
+                    document.getElementById('submission-status').classList.add('text-red-400');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                document.getElementById('submission-status').textContent = 'Error de conexión al archivar.';
+                document.getElementById('submission-status').classList.add('text-red-400');
+            });
+        }
+        
+        // --- INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('login-form').addEventListener('submit', handleSubmitLogin);
+            document.getElementById('quiz-form').addEventListener('submit', handleSubmitQuiz);
+            
+            populateStudyCards();
+            updateStudyProgress();
+            showSection('welcome');
+        });
+    </script>
+</body>
+</html>
+
+
+
+
